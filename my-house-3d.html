@@ -16,7 +16,7 @@
 <!-- Approved edits: item id → { x, z } offset (m) from where the code draws it, and rot
      (degrees, counter-clockwise seen from above). Written by the "שמירה" button in edit mode;
      edit or reset to {} by hand if needed. -->
-<script type="application/json" id="layout">{"rug":{"x":-10.76,"z":0.83},"dining":{"x":-14.38,"z":-8.61},"sofa":{"x":-19.85,"z":-5.06},"figure":{"x":-2.96,"z":1.54},"bed3":{"x":11.02,"z":0.34},"novaShelf":{"x":-662.18,"z":30.99},"jacuzzi":{"x":-0.07,"z":0.02},"balconyTable":{"x":-8,"z":-5.5},"balconyTable2":{"x":4.51,"z":-0.18},"hermitageSet":{"x":0.16,"z":-0.39},"grillTable":{"x":0.04,"z":0.97},"swing":{"x":0.03,"z":-0.41}}</script>
+<script type="application/json" id="layout">{"rug":{"x":-10.76,"z":0.83},"sofa":{"x":-19.85,"z":-5.06},"figure":{"x":-2.96,"z":1.54},"bed3":{"x":11.12,"z":0.35,"rot":180},"novaShelf":{"x":-662.18,"z":30.99},"jacuzzi":{"x":-0.07,"z":0.02},"balconyTable":{"x":-8,"z":-5.5},"balconyTable2":{"x":4.51,"z":-0.18},"hermitageSet":{"x":0.16,"z":-0.39},"grillTable":{"x":0.04,"z":0.97},"swing":{"x":0.03,"z":-0.41}}</script>
 <script type="module">
 import { createSketch, THREE, CSS2DObject } from './sketch3d/sketch3d.js';
 
@@ -420,6 +420,10 @@ k(226, 135.5, 278, 195.5, TOP, TOP + 0.6, MAT.appliance);
 for (const [e, s, r] of [[239, 150, 7], [239, 181, 9], [265, 150, 9], [265, 181, 7]]) {
   kRing(e, s, r - 1, r, TOP + 0.65, MAT.burner);
 }
+// Proposed: ceiling extractor over the peninsula cooktop (assumed 90 × 50 × 10, flush under the
+// slab), wider than the 52 cm cooktop on every side; LED strip along its underside.
+k(207, 140.5, 297, 190.5, H * 100 - 10, H * 100, MAT.steel);
+k(212, 164.5, 292, 166.5, H * 100 - 10.3, H * 100 - 10, MAT.led);
 // Two bar stools in the peninsula recess. Tiv HaEtz "Lorenzo": seat 65, total 92, width 47,
 // cream boucle seat and back on oak-tone metal H-frame legs (depth not published, 46 assumed).
 item('barstools', { name: "כיסאות בר" }, () => {
@@ -440,9 +444,14 @@ item('rug', { name: "שטיח" }, () => k(58.1, 79, 218.1, 326, 0, 1, MAT.rug));
 // top Ø130 (+50 butterfly leaf, shown closed) on an oak-tone aluminium X base; height isn't
 // published, 75 assumed. Four upholstered chairs on thin black legs as in the product photo
 // (sizes assumed). One item, so the table and its chairs drag together.
+// Placed ~50 cm east / ~35 cm south of the original 1E point: the west chair clears the bar
+// stools and keeps 70 cm to the peninsula end, the north chair keeps 50 cm to the slider (~70 cm
+// pass to the balcony beside it), and ~1 m (78 cm at the shoe cabinet) stays free along the south
+// wall from the front door to the parents' hall. Light 1E moves with it (LIGHTS below).
+const DINING_AT = [625, 419];                   // table centre (plan px)
 item('dining', { name: "פינת אוכל" }, () => {
   const oak = mat(0xcfae84), boucle = mat(0xe6e0d4, { roughness: 1 }), black = mat(0x1d1f21, { roughness: 0.5 });
-  const TE = (592 - KX) * CM_PER_PX, TS = (395 - KY) * CM_PER_PX;   // light 1E, in kitchen cm
+  const TE = (DINING_AT[0] - KX) * CM_PER_PX, TS = (DINING_AT[1] - KY) * CM_PER_PX;   // in kitchen cm
   const R = 65, TOP_H = 75;
   kCyl(TE, TS, R, TOP_H - 3, TOP_H, oak);
   kCyl(TE, TS, 4, 30, TOP_H - 3, oak);
@@ -474,7 +483,9 @@ function l(w1, s1, w2, s2, h0, h1, m) {
   return f(x1, y1, x2, y2, h0 / 100, h1 / 100, m);
 }
 const lCyl = (w, s, r, h0, h1, m) => fMesh(new THREE.CylinderGeometry(r / 100, r / 100, (h1 - h0) / 100, 32), m, ...lp(w, s), (h0 + h1) / 200);
-const TVX = 815, TV_WALL = 568;                 // TV centre line, face of the south wall (plan px)
+// TV centre line (x 800: on the corner sofa's centre and the TV socket group, ~20 cm west of the
+// original 815), face of the south wall (plan px).
+const TVX = 800, TV_WALL = 568;
 // Vittorio Divani "Eloise" corner sofa: 303 long, chaise 202, 94 deep, seat 45 high × 62 deep,
 // tall black metal legs, basic beige fabric. Back on the north glass, chaise down the east
 // wall (order "chaise right", standing in front of it). Back height, arm width and leg height
@@ -507,7 +518,7 @@ item('sofa', { name: "ספה עם שזלונג" }, () => {
   l(0, 0, 95, 22, SEAT, BACK, velvet);          // back behind the chaise
   l(250, 22, 270, 95, SEAT, ARM, velvet);       // west arm
 });
-// 65" TV, wall-mounted, centred on the south wall (int wall 728–905, face y = 568).
+// 65" TV, wall-mounted on the south wall (int wall 728–905, face y = 568), on TVX.
 // 145 × 83.5 cm with a slim bezel, ~3.5 cm off the wall, screen centre 110 cm.
 item('tv', { name: "טלוויזיה 65\"" }, () => {
   const TV_W = 145 / CM_PER_PX, TV_D = 3.5 / CM_PER_PX, FACE = TV_WALL;
@@ -537,6 +548,25 @@ item('tvUnit', { name: "מזנון טלוויזיה" }, () => {
     l(w - 0.3, CS - R + 0.6, w + 0.3, CS - R + 1.2, 16, 51, seam);
   }
 });
+// Living rug 300 × 200 (assumed), long side along the sofa: the sofa's front legs and the chaise
+// stand on it, centred on the TV line.
+item('livingRug', { name: "שטיח סלון" }, () => l(0, 60, 300, 260, 0, 1, mat(0xc8b9a3, { roughness: 1 })));
+// Round coffee table Ø80 × 40 high, oak (assumed): 41 cm off the sofa seats, 36 cm off the
+// chaise, ~1.05 m to the TV unit.
+item('coffeeTable', { name: "שולחן סלון" }, () => {
+  const oak = mat(0xcfae84);
+  lCyl(170, 175, 40, 36, 40, oak);
+  lCyl(170, 175, 30, 1, 36, oak);
+});
+// Floor reading lamp at the chaise end, on the new east-wall socket (assumed: base Ø30, black
+// stem, linen shade Ø40 at 130–160 cm).
+item('floorLamp', { name: "מנורת עמידה" }, () => {
+  const black = mat(0x1d1f21, { roughness: 0.5 });
+  const shade = mat(0xf3ead8, { emissive: 0xffe2b0, emissiveIntensity: 0.35, roughness: 1 });
+  lCyl(22, 228, 15, 0, 2, black);
+  lCyl(22, 228, 1, 2, 130, black);
+  lCyl(22, 228, 20, 130, 160, shade);
+});
 // Scale figure: average adult, 170 cm tall, 45 cm shoulders, standing between sofa and TV.
 item('figure', { name: "דמות אדם" }, () => {
   const skin = mat(0xe0b48f), shirt = mat(0x3b6ea5), pants = mat(0x2f3540);
@@ -554,7 +584,9 @@ item('figure', { name: "דמות אדם" }, () => {
   head.castShadow = true;
   target().add(head);
 });
-// Bedroom 3: double bed + wardrobe
+// Bedroom 3: double bed + wardrobe. The saved layout moves this 160×200 bed into the master
+// bedroom, turned 180°: headboard on the east wall between the bedside sockets, centred
+// north–south (~70 cm each side, the way to the laundry balcony), foot ~64 cm off the en-suite wall.
 item('bed3', { name: "מיטה זוגית" }, () => { f(56, 600, 195, 711, 0, 0.45, MAT.bed); f(56, 600, 72, 711, 0.45, 1.0, MAT.darkwood); f(73, 610, 95, 701, 0.45, 0.58, MAT.pillow); });
 item('wardrobe3', { name: "ארון בגדים" }, () => f(120, 722, 300, 761, 0, 2.3, MAT.cabinet));
 // Mamad: single bed + desk
@@ -721,6 +753,14 @@ item('swing', { name: "נדנדה תלויה" }, () => {
   for (const a of [2, D - 3]) for (const t of [2, L - 3]) box(a, t, a + 1.2, t + 1.2, Z + 10, 280, rope);
 });
 f(56, 307, 141, 414, 0, 1.2, MAT.concrete);
+// Entry drop zone, on the 75 cm of core wall east of the front door (face y 564): wall-hung shoe
+// cabinet 66 W × 25 D × 100 H, 15 cm off the floor, mirror 50 × 70 above (all assumed).
+item('shoeCabinet', { name: "ארון נעליים" }, () => {
+  const mirror = mat(0xdfe8ee, { metalness: 0.9, roughness: 0.05 });
+  f(605, 564 - 25 / CM_PER_PX, 651, 564, 0.15, 1.15, MAT.cabinet);
+  f(605, 564 - 25 / CM_PER_PX - 0.3, 651, 564 - 25 / CM_PER_PX, 1.15, 1.18, mat(0xcfae84));
+  f(610.5, 563.4, 645.5, 564, 1.35, 2.05, mirror);
+});
 // Laundry: washer
 item('washer', { name: "מכונת כביסה" }, () => f(625, 830, 665, 870, 0, 0.85, MAT.white));
 
@@ -736,7 +776,8 @@ const LIGHTS = [
   [307, 135, 2.3, '1G'], [439, 136, 2.3, '1G'], [579, 136, 2.3, '1G'], [718, 136, 2.3, '1G'], [886, 135, 2.3, '1G'],
   [292, 18, 1.2, ''], [683, 13, 1.2, ''], [982, 861, 1.2, ''],   // building's outdoor wall lights
   [926, 424, 2.4, '1G'], [164, 511, 2.4, '1G'],                  // balcony wall lights, H=240
-  [482, 395, 2.3, ''], [592, 395, 2.3, '1E'], [401, 446, 2.3, '1F'], [777, 437, 2.3, '1D'],
+  // 1E is proposed off the sheet: moved from (592, 395) to the dining table's new centre.
+  [482, 395, 2.3, ''], [...DINING_AT, 2.3, '1E'], [401, 446, 2.3, '1F'], [777, 437, 2.3, '1D'],
   [576, 513, 2.3, '1C'], [534, 582, 2.3, '1A'], [577, 532, 2.3, '1A'], [388, 633, 2.3, '1B'], [389, 844, 2.3, '1B'],
   [196, 643, 2.3, '3A'], [156, 826, 2.3, '3C'], [222, 868, 2.35, '3B'], [260, 1016, 2.3, '3D'],
   [879, 689, 2.3, '2A'], [796, 617, 2.3, '2B'], [666, 728, 2.35, '2C'], [783, 857, 2.3, '2D'], [932, 855, 2.3, '2D'],
@@ -757,7 +798,11 @@ const SOCKETS = [
   [122, 538, 'S', 0.4, 1, ''], [144, 538, 'S', 0.4, 1, ''], [161, 538, 'S', 1.2, 1, ''], [55, 672, 'E', 0.6, 1, ''],
   [335, 742, 'W', 2.65, 1, 'ac'], [300, 524, 'E', 0.3, 1, ''],
   [788, 557, 'N', 0.4, 1, ''], [802, 557, 'N', 0.4, 1, ''], [817, 557, 'N', 0.4, 1, ''], [886, 557, 'N', 0.4, 1, ''],
-  [923, 477, 'E', 0.3, 1, 'out'], [970, 626, 'W', 0.3, 1, ''], [971, 764, 'W', 0.6, 1, ''], [756, 647, 'E', 0.3, 2, ''],
+  // Proposed off the sheet: master north bedside socket moved from y 626 (behind the headboard's
+  // edge) to y 600, the middle of the nightstand beside it.
+  [923, 477, 'E', 0.3, 1, 'out'], [970, 600, 'W', 0.3, 1, ''], [971, 764, 'W', 0.6, 1, ''], [756, 647, 'E', 0.3, 2, ''],
+  // Proposed off the sheet: living-room east wall, between the two windows, for the floor lamp.
+  [901, 455, 'W', 0.3, 1, ''],
   [775, 683, 'N', 2.65, 1, 'ac'], [656, 752, 'E', 1.2, 1, ''], [265, 871, 'E', 2.65, 1, 'ac'], [420, 858, 'W', 0.3, 2, ''],
   [606, 873, 'E', 0.9, 1, 'power'], [627, 873, 'E', 1.3, 1, 'power'], [782, 831, 'S', 2.4, 1, 'out'],
   [168, 988, 'E', 0.6, 2, ''], [168, 1009, 'E', 2.4, 1, 'ac'], [168, 1059, 'E', 0.6, 1, ''], [349, 1030, 'W', 1.5, 1, ''],
