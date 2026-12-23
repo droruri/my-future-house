@@ -57,7 +57,12 @@ const MAT = {
   wet: mat(0xcfd8dc), lobby: mat(0xb7bcc2),
   deck: mat(0xd8cfc2), slab: mat(0x9aa3ad),
   steel: mat(0xb9bec4, { metalness: 0.6, roughness: 0.35 }), appliance: mat(0x1c1f22, { roughness: 0.2 }),
-  white: mat(0xffffff), counter: mat(0xe6d8bf, { roughness: 0.3 }), cabinet: mat(0xefece6), kitchenWood: mat(0xd9bc93, { roughness: 0.7 }), fabric: mat(0x7d8b99),
+  white: mat(0xffffff), cabinet: mat(0xefece6), fabric: mat(0x7d8b99),
+  // Kitchen palette, read off the user's reference picture: sage-green fronts and plinth, honey-oak
+  // lift-ups and peninsula top, pink-beige stone worktop on the wall runs, pewter handles.
+  // Set a step lighter than the photo's pixels: the scene's interior light darkens them.
+  sage: mat(0xc9ccb4, { roughness: 0.6 }), sageReveal: mat(0x7d8172), honeyOak: mat(0xcf9258, { roughness: 0.5 }),
+  counter: mat(0xdcc0aa, { roughness: 0.3 }), pewter: mat(0x8f887b, { metalness: 0.3, roughness: 0.35 }),
   bed: mat(0xf3efe7), pillow: mat(0xffffff), darkwood: mat(0x6b4f3a), rug: mat(0xb9a58f),
   water: mat(0x4fb3d9, { roughness: 0.1, metalness: 0.2 }),
   concrete: mat(0xc6c2bb),
@@ -311,12 +316,12 @@ function onFace(axis, at, out, d0, d1, a1, a2, h0, h1, m) {
 // through the reveal, so each door and drawer reads as its own panel.
 // handle: 'top' | 'bottom' (horizontal bar) | 'side1' | 'side2' (vertical bar at a1 / a2).
 const FT = 1.9, REVEAL = 0.5;
-function front(axis, at, out, a1, a2, h0, h1, handle, m = MAT.kitchenWood) {
+function front(axis, at, out, a1, a2, h0, h1, handle, m = MAT.sage) {
   const r = REVEAL / 2;
-  onFace(axis, at, out, -0.3, 0.05, a1, a2, h0, h1, MAT.reveal);
+  onFace(axis, at, out, -0.3, 0.05, a1, a2, h0, h1, MAT.sageReveal);
   onFace(axis, at, out, 0.05, FT, a1 + r, a2 - r, h0 + r, h1 - r, m);
   if (!handle) return;
-  const bar = (b1, b2, z0, z1) => onFace(axis, at, out, FT + 1, FT + 2.2, b1, b2, z0, z1, MAT.handle);
+  const bar = (b1, b2, z0, z1) => onFace(axis, at, out, FT + 1, FT + 2.2, b1, b2, z0, z1, MAT.pewter);
   if (handle === 'top' || handle === 'bottom') {
     const len = Math.min(a2 - a1 - 12, 50), mid = (a1 + a2) / 2, z = handle === 'top' ? h1 - 5 : h0 + 5;
     bar(mid - len / 2, mid + len / 2, z - 0.6, z + 0.6);
@@ -333,18 +338,18 @@ const DRAWERS = [PLINTH, 49.25, 68.25, BASE];   // 37 / 19 / 19.5 fronts, bottom
 // West wall, north → south: blind corner 67 + door 61 (lift-ups and top cabinets above)
 // | oven tower 60 | pantry 60 | fridge 95 = 343. Carcass face 56.2, 58.1 with fronts.
 const W = 56.2;
-k(0, 0, W, 128, PLINTH, BASE, MAT.kitchenWood);
-k(0, 128, W, 248, PLINTH, TALL, MAT.kitchenWood);
-k(0, 0, W, 128, NICHE, TALL, MAT.kitchenWood);
-k(0, 248, W, 343, NICHE, TALL, MAT.kitchenWood);
-k(0, 0, W - 5, 248, 0, PLINTH, MAT.plinth);
+k(0, 0, W, 128, PLINTH, BASE, MAT.sage);
+k(0, 128, W, 248, PLINTH, TALL, MAT.sage);
+k(0, 0, W, 128, NICHE, TALL, MAT.sage);
+k(0, 248, W, 343, NICHE, TALL, MAT.sage);
+k(0, 0, W - 5, 248, 0, PLINTH, MAT.sage);
 k(0, 0, 62, 128, BASE, TOP, MAT.counter);
 front('e', W, 1, 58.1, 67, PLINTH, BASE);              // corner filler
 front('e', W, 1, 67, 128, PLINTH, BASE, 'side1');      // door, 2 high inner pull-outs
 // Lift-ups ("קלפה HK") 39.8 high, 58 above the worktop, LED strip underneath
-k(0, 0, 33.1, 128, 147.2, NICHE, MAT.kitchenWood);
-front('e', 33.1, 1, 0, 64, 147.2, NICHE, 'bottom');
-front('e', 33.1, 1, 64, 128, 147.2, NICHE, 'bottom');
+k(0, 0, 33.1, 128, 147.2, NICHE, MAT.sage);
+front('e', 33.1, 1, 0, 64, 147.2, NICHE, 'bottom', MAT.honeyOak);
+front('e', 33.1, 1, 64, 128, 147.2, NICHE, 'bottom', MAT.honeyOak);
 k(27, 1, 31, 127, 146.9, 147.2, MAT.led);
 // 73 cm top cabinets along the whole wall
 for (const [a1, a2] of [[0, 64], [64, 128], [128, 188], [188, 248], [248, 295.5], [295.5, 343]]) {
@@ -375,10 +380,10 @@ for (const s of [300, 308]) onFace('e', 57.8, 1, 5.3, 7.3, s - 0.8, s + 0.8, 50,
 
 // Window wall, west → east: blind corner | integrated dishwasher 60 | sink 61 | bottle pull-out 30
 const N = 56.2;
-k(0, 0, 130, N, PLINTH, BASE, MAT.kitchenWood);
-k(130, 0, 191, N, PLINTH, 65, MAT.kitchenWood);           // lower under the sink bowl
-k(191, 0, 221, N, PLINTH, BASE, MAT.kitchenWood);
-k(0, 0, 221, N - 5, 0, PLINTH, MAT.plinth);
+k(0, 0, 130, N, PLINTH, BASE, MAT.sage);
+k(130, 0, 191, N, PLINTH, 65, MAT.sage);           // lower under the sink bowl
+k(191, 0, 221, N, PLINTH, BASE, MAT.sage);
+k(0, 0, 221, N - 5, 0, PLINTH, MAT.sage);
 front('s', N, 1, 58.1, 70, PLINTH, BASE);
 front('s', N, 1, 70, 130, PLINTH, BASE, 'top');
 front('s', N, 1, 130, 191, PLINTH, BASE, 'side1');
@@ -401,14 +406,14 @@ kCyl(160.5, 21.8, 1.2, TOP + 24, TOP + 30, MAT.steel);
 // the worktop for two bar stools.
 const PK = 222.9, PL = 303.4;                         // kitchen / living carcass faces
 const BAR_S = 147, BAR_E = 305.3 - 30;                // recess: s 0..147, back face 30 behind the worktop edge
-k(PK, 0, BAR_E, BAR_S, PLINTH, BASE, MAT.kitchenWood);
-k(BAR_E - 1.9, 0, BAR_E, BAR_S, 0, PLINTH, MAT.kitchenWood);   // recess back runs to the floor
-k(PK + 5, 0, BAR_E - 1.9, BAR_S, 0, PLINTH, MAT.plinth);
-k(PK, BAR_S, PL, 232, PLINTH, BASE, MAT.kitchenWood);
-k(PK + 5, BAR_S, PL - 5, 232, 0, PLINTH, MAT.plinth);
-k(BAR_E, BAR_S - 1.9, 305.3, BAR_S, 0, BASE, MAT.kitchenWood);   // side panel closing the doors
-k(221, 232, 305.3, 234, 0, BASE, MAT.kitchenWood);        // end panel
-k(221, 0, 305.3, 234, BASE, TOP, MAT.counter);
+k(PK, 0, BAR_E, BAR_S, PLINTH, BASE, MAT.sage);
+k(BAR_E - 1.9, 0, BAR_E, BAR_S, 0, PLINTH, MAT.sage);   // recess back runs to the floor
+k(PK + 5, 0, BAR_E - 1.9, BAR_S, 0, PLINTH, MAT.sage);
+k(PK, BAR_S, PL, 232, PLINTH, BASE, MAT.sage);
+k(PK + 5, BAR_S, PL - 5, 232, 0, PLINTH, MAT.sage);
+k(BAR_E, BAR_S - 1.9, 305.3, BAR_S, 0, BASE, MAT.sage);   // side panel closing the doors
+k(221, 232, 305.3, 234, 0, BASE, MAT.sage);        // end panel
+k(221, 0, 305.3, 234, BASE, TOP, MAT.honeyOak);
 front('e', PK, -1, 0, 62, PLINTH, BASE);               // blind, next to the bottle pull-out
 for (const [a1, a2] of [[62, 147], [147, 232]]) {
   for (let i = 0; i < 3; i++) front('e', PK, -1, a1, a2, DRAWERS[i], DRAWERS[i + 1], 'top');
@@ -425,17 +430,18 @@ for (const [e, s, r] of [[239, 150, 7], [239, 181, 9], [265, 150, 9], [265, 181,
 k(207, 140.5, 297, 190.5, H * 100 - 10, H * 100, MAT.steel);
 k(212, 164.5, 292, 166.5, H * 100 - 10.3, H * 100 - 10, MAT.led);
 // Two bar stools in the peninsula recess. Tiv HaEtz "Lorenzo": seat 65, total 92, width 47,
-// cream boucle seat and back on oak-tone metal H-frame legs (depth not published, 46 assumed).
+// metal H-frame legs (depth not published, 46 assumed). Honey-oak frame and natural-cane seat
+// colours follow the reference picture.
 item('barstools', { name: "כיסאות בר" }, () => {
-  const oak = mat(0xcfae84, { metalness: 0.3, roughness: 0.5 }), boucle = mat(0xeee7da, { roughness: 1 });
+  const oak = mat(0xa9703d, { roughness: 0.5 }), cane = mat(0xc99a66, { roughness: 1 });
   for (const cs of [40, 107]) {
     const ce = 305.3 + 4;                           // seat front tucked under the worktop
     const at = (a, b) => [ce - a, cs + b];          // a toward the counter (west), b sideways
     for (const [a, b] of [[-19, -20], [-19, 20], [19, -20], [19, 20]]) kCyl(...at(a, b), 1.1, 0, 60, oak);
     for (const b of [-20, 20]) k(...at(-19, b - 1), ...at(19, b + 1), 22, 24, oak);   // H crossbars
     k(...at(19, -20), ...at(21, 20), 26, 28, oak);  // front footrest
-    k(...at(-23, -23.5), ...at(23, 23.5), 60, 65, boucle);     // seat
-    k(...at(-23, -22), ...at(-18, 22), 65, 92, boucle);       // back
+    k(...at(-23, -23.5), ...at(23, 23.5), 60, 65, cane);     // seat
+    k(...at(-23, -22), ...at(-18, 22), 65, 92, cane);       // back
   }
 });
 // Rug 247×160 in the aisle
