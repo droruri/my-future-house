@@ -59,7 +59,7 @@ const MAT = {
   steel: mat(0xb9bec4, { metalness: 0.6, roughness: 0.35 }), appliance: mat(0x1c1f22, { roughness: 0.2 }),
   white: mat(0xffffff), cabinet: mat(0xefece6), fabric: mat(0x7d8b99),
   // Kitchen palette, read off the user's reference picture: sage-green fronts and plinth, honey-oak
-  // lift-ups and peninsula top, pink-beige stone worktop on the wall runs, pewter handles.
+  // lift-ups, one pink-beige stone on every worktop (peninsula included), pewter handles.
   // Set a step lighter than the photo's pixels: the scene's interior light darkens them.
   sage: mat(0xc9ccb4, { roughness: 0.6 }), sageReveal: mat(0x7d8172), honeyOak: mat(0xcf9258, { roughness: 0.5 }),
   counter: mat(0xdcc0aa, { roughness: 0.3 }), pewter: mat(0x8f887b, { metalness: 0.3, roughness: 0.35 }),
@@ -413,7 +413,7 @@ k(PK, BAR_S, PL, 232, PLINTH, BASE, MAT.sage);
 k(PK + 5, BAR_S, PL - 5, 232, 0, PLINTH, MAT.sage);
 k(BAR_E, BAR_S - 1.9, 305.3, BAR_S, 0, BASE, MAT.sage);   // side panel closing the doors
 k(221, 232, 305.3, 234, 0, BASE, MAT.sage);        // end panel
-k(221, 0, 305.3, 234, BASE, TOP, MAT.honeyOak);
+k(221, 0, 305.3, 234, BASE, TOP, MAT.counter);
 front('e', PK, -1, 0, 62, PLINTH, BASE);               // blind, next to the bottle pull-out
 for (const [a1, a2] of [[62, 147], [147, 232]]) {
   for (let i = 0; i < 3; i++) front('e', PK, -1, a1, a2, DRAWERS[i], DRAWERS[i + 1], 'top');
