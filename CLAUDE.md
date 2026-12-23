@@ -37,6 +37,7 @@ pnpm dev          # vite + local server
 pnpm lint
 pnpm typecheck
 pnpm test         # Vitest, AI_FAKE=1
+pnpm build:sketches  # my-*-3d.html → sketches-standalone/, single files that open from disk
 ```
 
 Before finishing a change, run `pnpm lint && pnpm typecheck && pnpm test`.

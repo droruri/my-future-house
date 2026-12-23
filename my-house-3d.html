@@ -16,7 +16,7 @@
 <!-- Approved edits: item id → { x, z } offset (m) from where the code draws it, and rot
      (degrees, counter-clockwise seen from above). Written by the "שמירה" button in edit mode;
      edit or reset to {} by hand if needed. -->
-<script type="application/json" id="layout">{"rug":{"x":-10.76,"z":0.83},"sofa":{"x":-19.85,"z":-5.06},"figure":{"x":-2.96,"z":1.54},"bed3":{"x":11.12,"z":0.35,"rot":180},"novaShelf":{"x":-662.18,"z":30.99},"jacuzzi":{"x":-0.07,"z":0.02},"balconyTable":{"x":-8,"z":-5.5},"balconyTable2":{"x":4.51,"z":-0.18},"hermitageSet":{"x":0.16,"z":-0.39},"grillTable":{"x":0.04,"z":0.97},"swing":{"x":0.03,"z":-0.41}}</script>
+<script type="application/json" id="layout">{"rug":{"x":-10.76,"z":0.83},"dining":{"x":-12.64,"z":-9.6},"sofa":{"x":-19.85,"z":-5.06},"figure":{"x":-2.96,"z":1.54},"bed3":{"x":11.12,"z":0.35,"rot":180},"novaShelf":{"x":-662.18,"z":30.99},"jacuzzi":{"x":-0.07,"z":0.02},"balconyTable":{"x":-8,"z":-5.5},"balconyTable2":{"x":4.51,"z":-0.18},"hermitageSet":{"x":0.16,"z":-0.39},"grillTable":{"x":0.04,"z":0.97},"swing":{"x":0.03,"z":-0.41}}</script>
 <script type="module">
 import { createSketch, THREE, CSS2DObject } from './sketch3d/sketch3d.js';
 
@@ -587,8 +587,58 @@ item('figure', { name: "דמות אדם" }, () => {
 // Bedroom 3: double bed + wardrobe. The saved layout moves this 160×200 bed into the master
 // bedroom, turned 180°: headboard on the east wall between the bedside sockets, centred
 // north–south (~70 cm each side, the way to the laundry balcony), foot ~64 cm off the en-suite wall.
-item('bed3', { name: "מיטה זוגית" }, () => { f(56, 600, 195, 711, 0, 0.45, MAT.bed); f(56, 600, 72, 711, 0.45, 1.0, MAT.darkwood); f(73, 610, 95, 701, 0.45, 0.58, MAT.pillow); });
+// Storage bed (proposed): gas-lift base, no footboard, frame kept at 200 so the 63 cm path to
+// the en-suite stays. Recessed 5 cm plinth, 22 cm upholstered box, mattress on top (assumed).
+item('bed3', { name: "מיטה זוגית עם ארגז מצעים" }, () => {
+  f(59, 603, 192, 708, 0, 0.05, MAT.plinth);
+  f(56, 600, 195, 711, 0.05, 0.27, MAT.fabric);
+  f(56, 600, 195, 711, 0.27, 0.45, MAT.bed);
+  f(56, 600, 72, 711, 0.27, 1.0, MAT.darkwood); f(73, 610, 95, 701, 0.45, 0.58, MAT.pillow);
+});
 item('wardrobe3', { name: "ארון בגדים" }, () => f(120, 722, 300, 761, 0, 2.3, MAT.cabinet));
+// Master bedroom built-in storage (proposed, fixed cabinetry so outside items). A 60 cm closet
+// run does not fit: 160 bed + 2 × 60 paths + 60 closet = 340 > the room's 294 cm, so storage
+// goes where nobody walks.
+// 1. Niche wardrobe: fills the dead step between the en-suite walls (x 753–784 = 45 cm deep,
+//    y 641–694 = 76 cm wide), doors facing east flush with the en-suite wall below it. Stops at
+//    2.10 m so the AC above (2.65) still blows free. Shelves + front-facing pull-out rail.
+f(753, 641, 784, 694, 0.08, 2.10, MAT.cabinet);
+f(755, 643, 783, 692, 0, 0.08, MAT.plinth);
+f(784, 667.2, 784.4, 667.8, 0.1, 2.08, MAT.reveal);                       // door split
+for (const y of [664, 671]) f(784, y, 785.4, y + 0.8, 0.95, 1.25, MAT.handle);
+// 2. Bridge cabinets over the headboard: 38 deep (26.4 px), 1.60–2.70 m, door every ~58 cm.
+//    Starts 38 px south of the north wall so the corner window keeps its light.
+const BX = 967 - 38 / CM_PER_PX, BY0 = 618, BY1 = 784;
+f(BX, BY0, 967, BY1, 1.6, 2.7, MAT.cabinet);
+for (let i = 1; i < 4; i++) {
+  const y = BY0 + ((BY1 - BY0) * i) / 4;
+  f(BX - 0.4, y - 0.3, BX, y + 0.3, 1.62, 2.68, MAT.reveal);
+}
+f(BX - 0.4, BY0, BX, BY1, 1.6, 1.62, MAT.handle);                          // finger-pull rail
+// 3. North bedside: wall-hung drawer instead of a nightstand (45 W × 35 D × 15 H, assumed),
+//    above the 0.30 m socket. No tower here: it would stand in front of the corner window.
+f(967 - 35 / CM_PER_PX, 602 - 15.6, 967, 602 + 15.6, 0.40, 0.55, MAT.darkwood);
+// 4. South bedside tower: the bridge's depth (38) carried down to the floor in the dead corner
+//    east of the slider (which ends at x 940), 70 wide, so the bridge becomes a U around the bed.
+//    Drawer below, open niche at 0.45–0.70 as the nightstand (the 0.60 m socket lands in it),
+//    door above for shelves / front-facing hanging.
+const TY0 = 736, TY1 = 784;
+f(BX + 1, TY0 + 1, 967, TY1 - 1, 0, 0.08, MAT.plinth);
+f(BX, TY0, 967, TY1, 0.08, 0.45, MAT.cabinet);
+f(BX, TY0, 967, TY1, 0.70, 1.6, MAT.cabinet);
+f(BX, TY0, 967, TY0 + 1.2, 0.45, 0.70, MAT.cabinet);                       // niche side panel
+f(BX - 0.4, TY0 + 4, BX, TY1 - 4, 0.40, 0.41, MAT.handle);                 // drawer pull
+f(BX - 0.4, TY0 + 1.5, BX, TY0 + 2.3, 0.85, 1.25, MAT.handle);             // door handle
+// 5. Ring of upper cabinets at 2.15–2.75 m (headroom over the walkways), seasonal storage:
+//    north wall from the entry corner to the window's west jamb (40 deep, ~239 cm), and over the
+//    en-suite door (35 deep, ~115 cm, stopping short of the slider's corner).
+const U0 = 2.15, U1 = 2.75, UN = 576 + 40 / CM_PER_PX, UW = 784 + 35 / CM_PER_PX;
+f(739, 576, 905, UN, U0, U1, MAT.cabinet);
+for (let x = 739 + 41.5; x < 905; x += 41.5) f(x - 0.3, UN, x + 0.3, UN + 0.4, U0 + 0.02, U1 - 0.02, MAT.reveal);
+f(739, UN, 905, UN + 0.4, U0, U0 + 0.02, MAT.handle);                      // finger-pull rail
+f(784, 698, UW, 778, U0, U1, MAT.cabinet);
+f(UW, 738, UW + 0.4, 738.6, U0 + 0.02, U1 - 0.02, MAT.reveal);
+f(UW, 698, UW + 0.4, 778, U0, U0 + 0.02, MAT.handle);
 // Mamad: single bed + desk
 item('mamadBed', { name: "מיטת יחיד" }, () => f(300, 1000, 363, 1139, 0, 0.45, MAT.bed));
 item('desk', { name: "שולחן כתיבה" }, () => f(168, 1104, 258, 1136, 0.72, 0.76, MAT.darkwood));
@@ -780,7 +830,9 @@ const LIGHTS = [
   [482, 395, 2.3, ''], [...DINING_AT, 2.3, '1E'], [401, 446, 2.3, '1F'], [777, 437, 2.3, '1D'],
   [576, 513, 2.3, '1C'], [534, 582, 2.3, '1A'], [577, 532, 2.3, '1A'], [388, 633, 2.3, '1B'], [389, 844, 2.3, '1B'],
   [196, 643, 2.3, '3A'], [156, 826, 2.3, '3C'], [222, 868, 2.35, '3B'], [260, 1016, 2.3, '3D'],
-  [879, 689, 2.3, '2A'], [796, 617, 2.3, '2B'], [666, 728, 2.35, '2C'], [783, 857, 2.3, '2D'], [932, 855, 2.3, '2D'],
+  // 2B is proposed off the sheet: moved from (796, 617), 19 cm in front of the new north upper
+  // cabinets (their doors swing ~40 cm), to over the foot-of-bed walkway, clear of both upper runs.
+  [879, 689, 2.3, '2A'], [810, 645, 2.3, '2B'], [666, 728, 2.35, '2C'], [783, 857, 2.3, '2D'], [932, 855, 2.3, '2D'],
 ];
 // [x, y, wall face looks N|S|E|W, the light codes it switches]
 const SWITCHES = [
@@ -800,7 +852,10 @@ const SOCKETS = [
   [788, 557, 'N', 0.4, 1, ''], [802, 557, 'N', 0.4, 1, ''], [817, 557, 'N', 0.4, 1, ''], [886, 557, 'N', 0.4, 1, ''],
   // Proposed off the sheet: master north bedside socket moved from y 626 (behind the headboard's
   // edge) to y 600, the middle of the nightstand beside it.
-  [923, 477, 'E', 0.3, 1, 'out'], [970, 600, 'W', 0.3, 1, ''], [971, 764, 'W', 0.6, 1, ''], [756, 647, 'E', 0.3, 2, ''],
+  [923, 477, 'E', 0.3, 1, 'out'], [970, 600, 'W', 0.3, 1, ''], [971, 764, 'W', 0.6, 1, ''],
+  // Proposed off the sheet: the double socket from the niche (756, 647), now inside the wardrobe,
+  // moved to the entry strip's north wall.
+  [770, 576, 'S', 0.3, 2, ''],
   // Proposed off the sheet: living-room east wall, between the two windows, for the floor lamp.
   [901, 455, 'W', 0.3, 1, ''],
   [775, 683, 'N', 2.65, 1, 'ac'], [656, 752, 'E', 1.2, 1, ''], [265, 871, 'E', 2.65, 1, 'ac'], [420, 858, 'W', 0.3, 2, ''],
@@ -936,9 +991,14 @@ let roofOpen = 0, roofTarget = 0;
     closure.add(o);
   }
 
+  // West wall door, out to the open, west part of the balcony: 90 cm clear between the jamb
+  // posts, 210 high, beside the façade, so the way out runs past the small table's south chairs
+  // (size and position assumed). The west wall is split around it.
+  const DOOR_S = FAC - 13, DOOR_N = DOOR_S - 2 * P - 90 / CM_PER_PX, DOOR_H = 2.1;
+
   // Outer walls: [x1, y1, x2, y2, roof top at each end, gutter beam on top?]
   const runs = [
-    [W, FAC, W, N, HW, HF, false], [W, N, E1, N, HF, HF, true], [E1, N, E1, J, HF, front(J), false],
+    [W, FAC, W, DOOR_S, HW, front(DOOR_S), false], [W, DOOR_N, W, N, front(DOOR_N), HF, false], [W, N, E1, N, HF, HF, true], [E1, N, E1, J, HF, front(J), false],
     [E1, J, E2, J, side(E1), side(E2), false], [E2, J, E2, S, side(E2), side(E2), true], [975, S, E2, S, side(975), side(E2), false],
   ];
   for (const [x1, y1, x2, y2, h1, h2, gutter] of runs) {
@@ -960,6 +1020,23 @@ let roofOpen = 0, roofTarget = 0;
       const [x, y] = at(i / panes);
       box(x - 1.5, y - 1.5, x + 1.5, y + 1.5, SILL, top(i / panes), alu, closure);   // sash stiles
     }
+  }
+
+  // The door: flush threshold, head profile with a glass transom up to the guide rail, and the
+  // leaf (framed glass, like the sashes) hinged on the south jamb and held open 90° to the west,
+  // flat along the façade.
+  {
+    const topS = front(DOOR_S) - RAIL_H, topN = front(DOOR_N) - RAIL_H;
+    slab(W, DOOR_S, W, DOOR_N, 6, 0, 0.015, 0, 0.015, alu);                              // threshold
+    slab(W, DOOR_S, W, DOOR_N, 6, DOOR_H, DOOR_H + 0.05, DOOR_H, DOOR_H + 0.05, alu);    // door head
+    slab(W, DOOR_S, W, DOOR_N, 1.2, DOOR_H + 0.05, topS, DOOR_H + 0.05, topN, MAT.glass); // transom
+    slab(W, DOOR_S, W, DOOR_N, 3, topS - 0.04, topS, topN - 0.04, topN, alu);           // head profile
+    const L = DOOR_S - DOOR_N - 2 * P, hx = W - P, y1 = DOOR_S - P - 3, y2 = DOOR_S - P;   // leaf, hinge at (hx, y2)
+    const STILE = 4;                                                                        // px
+    box(hx - L, y1 + 1, hx, y2 - 1, 0.06, DOOR_H - 0.06, MAT.glass, closure);
+    for (const x of [hx - L, hx - STILE]) box(x, y1, x + STILE, y2, 0.01, DOOR_H - 0.01, alu, closure);
+    for (const [h0, h1] of [[0.01, 0.1], [DOOR_H - 0.07, DOOR_H - 0.01], [1.0, 1.05]]) box(hx - L, y1, hx, y2, h0, h1, alu, closure);
+    box(hx - L + 1, y1 - 2.5, hx - L + 2.5, y2 + 2.5, 0.98, 1.07, MAT.steel, closure);       // pull handle, both faces
   }
 
   // Retractable roof, one per leg, built in a frame whose origin is the top of the wall cassette:
@@ -1029,6 +1106,37 @@ let roofOpen = 0, roofTarget = 0;
   for (const leg of roofLegs) leg(0);
 }
 
+// Electric roller shutter on the living room's 510 cm slider (x 530 → 885, "230+30"): aluminium
+// slats in guide rails at the outer edge of the opening, rolling up into the shutter box hidden in
+// the wall above the head; its buttons are the shutter points at x 502 (SHUTTERS). Slat pitch
+// 5.5 cm, 4 cm bottom bar, rails 3 × 4 cm (assumed). setShutter(d): 0 rolled up … 1 down.
+const shutter = new THREE.Group();
+scene.add(shutter);
+let shutterDown = 0, shutterTarget = 0;
+const setShutter = (() => {
+  const X1 = 530, X2 = 885, Y = 297, HEAD = SLIDER.head, RAIL_W = 3, PITCH = 0.055, BAR = 0.04;
+  const alu = mat(0xe4e1da, { roughness: 0.5, metalness: 0.2 });
+  for (const x of [X1, X2 - RAIL_W]) box(x, Y - 1.5, x + RAIL_W, Y + 1.5, 0, HEAD, alu, shutter);   // guide rails
+  const piece = (h) => {
+    const o = new THREE.Mesh(new THREE.BoxGeometry((X2 - X1 - RAIL_W) * M, h, 0.012), alu);
+    o.position.set(wx((X1 + X2) / 2), 0, wz(Y));
+    o.castShadow = o.receiveShadow = true;
+    shutter.add(o);
+    return o;
+  };
+  const bar = piece(BAR);
+  const slats = Array.from({ length: Math.ceil(HEAD / PITCH) }, () => piece(PITCH * 0.92));
+  return (d) => {
+    const bottom = Math.min(HEAD - BAR, HEAD * (1 - d));   // fully up: the bar stays under the head
+    bar.position.y = bottom + BAR / 2;
+    slats.forEach((s, i) => {
+      s.position.y = bottom + BAR + (i + 0.5) * PITCH;
+      s.visible = s.position.y + PITCH / 2 <= HEAD + 1e-6;                         // the rest is rolled up in the box
+    });
+  };
+})();
+setShutter(shutterDown);
+
 // Ground far below (the apartment is on the 7th floor)
 const ground = new THREE.Mesh(new THREE.CircleGeometry(80, 48), mat(0xc9d1c3));
 ground.rotation.x = -Math.PI / 2;
@@ -1041,6 +1149,7 @@ scene.add(ground);
 sk.toggle('פרגולה', true, (on) => { pergola.visible = on; });
 sk.toggle('סגירת מרפסת', true, (on) => { closure.visible = on; });
 sk.toggle('פתיחת גג', false, (on) => { roofTarget = on ? 1 : 0; });
+sk.toggle('הורדת תריס סלון', false, (on) => { shutterTarget = on ? 1 : 0; });
 sk.toggle('ריהוט', true, (on) => { furniture.visible = on; });
 sk.toggle('חשמל: נורות · מפסקים · שקעים', true, (on) => { electric.visible = on; }, { wide: true });
 sk.onFrame((dt, t) => {
@@ -1050,6 +1159,10 @@ sk.onFrame((dt, t) => {
   if (roofOpen !== roofTarget) {   // roof motor: ~6 s end to end
     roofOpen = roofTarget > roofOpen ? Math.min(roofTarget, roofOpen + dt / 6) : Math.max(roofTarget, roofOpen - dt / 6);
     for (const leg of roofLegs) leg(roofOpen);
+  }
+  if (shutterDown !== shutterTarget) {   // shutter motor: ~8 s end to end
+    shutterDown = shutterTarget > shutterDown ? Math.min(shutterTarget, shutterDown + dt / 8) : Math.max(shutterTarget, shutterDown - dt / 8);
+    setShutter(shutterDown);
   }
 });
 sk.start();

@@ -22,7 +22,7 @@ import { createSketch, THREE } from './sketch3d/sketch3d.js';
 // ---------------------------------------------------------------------------
 // Units: EVERYTHING IS IN CENTIMETRES — plan, heights, objects, camera, walking speed.
 // Plan coordinates (x right, y down, as the sketch lies on the table) are measured from the
-// inner north-west corner of the guest WC. Labelled sketch numbers are used as given (187,
+// inner north-west corner of the guest WC (x 5). Labelled sketch numbers are used as given (175,
 // 90 × 100 shower, 185 vanity, 60 cabinet, 50 toilet); the rest is read off the sketch at its
 // stated scale (1 cm = 20 cm, ≈ 0.28 cm per photo pixel).
 // ---------------------------------------------------------------------------
@@ -107,12 +107,13 @@ function tileTexture() {
 // ---------------------------------------------------------------------------
 const wall = (x1, y1, x2, y2, kind) => sk.segment([x1, y1, x2, y2], kind);
 
-// Guest WC: 180 × 70 strip with an 80 cm wide entry leg on the west (sketch: "187" overall).
-wall(-10, -10, 190, 0);                  // north
-wall(-10, 0, 0, 125);                    // west
-wall(180, 0, 190, 115);                  // east: WC, then the shower's solid 35 cm
-wall(0, 115, 5, 125);                    // WC entrance from the parents' room
-wall(5, 115, 75, 125, 'door');
+// Guest WC: 175 × 70 strip (x 5..180) with a 75 cm wide entry leg on the west. Along the
+// entrance side: door 70 + jamb 5 + shower wall 10 + shower 90 = 175. The north wall spans the
+// inner length only (the side walls take the corners), so its label reads 175.
+wall(5, -10, 180, 0);                    // north, 175
+wall(-5, -10, 5, 125);                   // west
+wall(180, -10, 190, 115);                // east: WC, then the shower's solid 35 cm
+wall(5, 115, 75, 125, 'door');           // WC entrance from the parents' room, door 70
 wall(75, 115, 80, 125);
 wall(90, 70, 180, 80);                   // WC ↔ shower
 // Shower 90 × 100 (sketch: "90", "100"), glass door on the east into the parents' bathroom
@@ -130,7 +131,7 @@ wall(168, 300, 248, 310, 'door');
 wall(248, 300, 324, 310);
 
 // Door leaves, open 90°, 4 cm thick, 203 cm tall
-box(71, 45, 75, 115, 0, 203, MAT.door, walls);          // WC door 70, swings into the WC
+box(5, 45, 9, 115, 0, 203, MAT.door, walls);            // WC door 70, hinged on the west, swings into the WC
 box(168, 220, 172, 300, 0, 203, MAT.door, walls);       // bathroom door 80, swings in, clears the toilet
 // Shower door: 8 mm glass, 65 × 200, closed, with a chrome hinge rail and pull
 // Glass wraps the corner: the east door continues as a 100 cm glass side along the south.
@@ -143,7 +144,7 @@ box(185.4, 118, 187.4, 120, 90, 120, MAT.chrome, walls);
 // Floors (5 cm slabs) + room labels with area
 // ---------------------------------------------------------------------------
 const rooms = [
-  { name: 'שירותי אורחים', poly: [[0, 0], [180, 0], [180, 70], [80, 70], [80, 115], [0, 115]], mat: MAT.floor, at: [100, 45] },
+  { name: 'שירותי אורחים', poly: [[5, 0], [180, 0], [180, 70], [80, 70], [80, 115], [5, 115]], mat: MAT.floor, at: [100, 45] },
   { name: 'מקלחון', poly: rect(90, 80, 185, 185), mat: MAT.wet, drop: 1, size: '90 × 100' },
   { name: 'מקלחת הורים', poly: [[190, 115], [314, 115], [314, 300], [100, 300], [100, 190], [190, 190]], mat: MAT.floor, at: [215, 270] },
 ];
@@ -197,28 +198,28 @@ function faucet(x, z, y) {
   lb(x - 1, z, x + 1, z + 14, y + 27, y + 29.5, MAT.chrome);
 }
 
-// Wall-hung toilet in front of a hidden cistern (ניאגרה סמויה): boxed-in frame 12 deep ×
-// 60 wide × 115 high; bowl 36 wide × 54 deep, seat at 40; flush plate 22 × 15 at ~100.
-const NIAGARA = 12;
-function toilet() {
-  lb(-30, 0, 30, NIAGARA, 0, 115, MAT.wall);                   // hidden-cistern box
-  const z = NIAGARA;
-  lb(-17, z, 17, z + 12, 16, 38, MAT.porcelain);               // body against the box
+// Wall-hung toilet; bowl 36 wide × 54 deep, seat at 40; flush plate 22 × 15 at ~100.
+// box = depth of the boxed-in hidden cistern (ניאגרה סמויה) in front of the wall: 12 on a
+// masonry wall (60 wide × 115 high); 0 when the cistern frame sits inside a gypsum wall (per
+// Moti, the contractor) and the bowl hangs right on the back wall.
+function toilet(box) {
+  if (box > 0) lb(-30, 0, 30, box, 0, 115, MAT.wall);          // hidden-cistern box
+  const z = box;
+  lb(-17, z, 17, z + 12, 16, 38, MAT.porcelain);               // body against the box / wall
   oval(0, z + 30, 36, 44, 16, 38, MAT.porcelain, 0.72);        // bowl
   oval(0, z + 31, 37, 46, 38, 40.5, MAT.porcelain);            // seat + lid
   lb(-11, z, 11, z + 1.2, 95, 110, MAT.chrome);                // flush plate
 }
-const TOILET_TAG = 'אסלה תלויה 36 × 54 · מושב 40 · ניאגרה 12';
 
 // Guest WC — corner vanity (triangle, legs 58), small vessel 34 × 28, mirror 45 × 60
-sk.item('wcSink', { name: "כיור פינתי", at: [0, 0], rot: 0, tag: 'כיור פינתי 58 · משטח 80', tagAt: [20, 100, 20] }, () => {
+sk.item('wcSink', { name: "כיור פינתי", at: [5, 0], rot: 0, tag: 'כיור פינתי 58 · משטח 80', tagAt: [20, 100, 20] }, () => {
   prism([[0, 0], [58, 0], [0, 58]], 78, 80, MAT.counter);
   prism([[0, 0], [55, 0], [0, 55]], 35, 78, MAT.wood);
   vessel(19, 19, 34, 28, 80, Math.PI / 4);
   faucet(6, 6, 80);
   lb(8, 0, 53, 1.5, 100, 160, MAT.mirror);
 });
-sk.item('wcToilet', { name: "אסלה — שירותי אורחים", at: [180, 35], rot: -90, tag: TOILET_TAG, tagAt: [0, 70, 39] }, toilet);
+sk.item('wcToilet', { name: "אסלה — שירותי אורחים", at: [180, 35], rot: -90, tag: 'אסלה תלויה 36 × 54 · מושב 40 · ניאגרה 12', tagAt: [0, 70, 39] }, () => toilet(12));
 
 // Shower set, local frame = shower's inner NW corner (plan 90, 80)
 sk.item('shower', { name: "סט מקלחת", at: [90, 80], rot: 0, tag: 'ראש גשם Ø30 · 220', tagAt: [45, 245, 50] }, () => {
@@ -230,24 +231,27 @@ sk.item('shower', { name: "סט מקלחת", at: [90, 80], rot: 0, tag: 'ראש 
   lb(5, 12, 11, 88, -0.8, -0.5, MAT.chrome);                   // linear drain 76
 });
 
-// Parents' bathroom — double vanity 185 × 50, counter at 80, two vessels 46 × 34, mirror 160 × 80
-sk.item('vanity', { name: "ארון כיורים כפול", at: [314, 207.5], rot: -90, tag: 'ארון כיורים כפול 185 × 50 × 80', tagAt: [0, 200, 25] }, () => {
+// Parents' bathroom — double vanity 185 × 45, counter at 80, two vessels 46 × 34, mirror 160 × 80
+sk.item('vanity', { name: "ארון כיורים כפול", at: [314, 207.5], rot: -90, tag: 'ארון כיורים כפול 185 × 45 × 80', tagAt: [0, 200, 22] }, () => {
   const W = 92.5;
-  lb(-W, 0, W, 48, 25, 78, MAT.wood);
+  lb(-W, 0, W, 43, 25, 78, MAT.wood);
   for (const [x1, x2] of [[-W, 0], [0, W]]) for (const [y0, y1] of [[25, 52], [52, 78]]) {
-    lb(x1 + 0.3, 48, x2 - 0.3, 50, y0 + 0.3, y1 - 0.3, MAT.front);
-    lb((x1 + x2) / 2 - 12, 50, (x1 + x2) / 2 + 12, 51.2, y1 - 4, y1 - 3, MAT.chrome);   // pull
+    lb(x1 + 0.3, 43, x2 - 0.3, 45, y0 + 0.3, y1 - 0.3, MAT.front);
+    lb((x1 + x2) / 2 - 12, 45, (x1 + x2) / 2 + 12, 46.2, y1 - 4, y1 - 3, MAT.chrome);   // pull
   }
-  lb(-W, 0, W, 50, 78, 80, MAT.counter);
-  for (const x of [-46, 46]) { vessel(x, 27, 46, 34, 80); faucet(x, 6, 80); }
+  lb(-W, 0, W, 45, 78, 80, MAT.counter);
+  for (const x of [-46, 46]) { vessel(x, 25, 46, 34, 80); faucet(x, 6, 80); }
   lb(-80, 0, 80, 2, 100, 180, MAT.mirror);
 });
-sk.item('toilet', { name: "אסלה — מקלחת הורים", at: [100, 222], rot: 90, tag: TOILET_TAG, tagAt: [0, 70, 39] }, toilet);
-sk.item('cabinet', { name: "ארון 60", at: [130, 300], rot: 180, tag: 'ארון 60 × 45 × 200', tagAt: [0, 215, 22] }, () => {
-  lb(-30, 0, 30, 43, 8, 200, MAT.closet);
-  lb(-29, 2, 29, 43, 0, 8, MAT.reveal);                        // plinth
-  lb(-29.7, 43, 29.7, 45, 8.3, 199.7, MAT.closet);             // door
-  lb(-25.6, 45, -24.4, 47, 95, 125, MAT.chrome);               // handle
+// Toilet: cistern inside the gypsum west wall, bowl on the wall. Centred 40 from the shower
+// glass (y 190) and 40 from the 30-deep cabinet's front (y 270).
+sk.item('toilet', { name: "אסלה — מקלחת הורים", at: [100, 230], rot: 90, tag: 'אסלה תלויה 36 × 54 · מושב 40 · מיכל בתוך קיר גבס', tagAt: [0, 70, 27] }, () => toilet(0));
+// Tall cabinet, 30 deep (was 45) to free room for the toilet.
+sk.item('cabinet', { name: "ארון 60", at: [130, 300], rot: 180, tag: 'ארון 60 × 30 × 200', tagAt: [0, 215, 15] }, () => {
+  lb(-30, 0, 30, 28, 8, 200, MAT.closet);
+  lb(-29, 2, 29, 28, 0, 8, MAT.reveal);                        // plinth
+  lb(-29.7, 28, 29.7, 30, 8.3, 199.7, MAT.closet);             // door
+  lb(-25.6, 30, -24.4, 32, 95, 125, MAT.chrome);               // handle
 });
 
 // Scale figure: average adult man — 175 cm tall, 47 cm across the shoulders, 26 cm feet,

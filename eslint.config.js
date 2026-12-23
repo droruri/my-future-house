@@ -6,6 +6,13 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   { rules: { '@typescript-eslint/no-non-null-assertion': 'error' } },
+  // Node build scripts.
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: { URL: 'readonly', Buffer: 'readonly', console: 'readonly' },
+    },
+  },
   // Plain browser module behind the standalone 3D sketch pages (no build step).
   {
     files: ['sketch3d/**/*.js'],
